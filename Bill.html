@@ -1,0 +1,1248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5fb">
+  <title>Create invoice — Rawal Co</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #161a33;
+      --soft: #454b6e;
+      --muted: #6b7190;
+      --line: #e2e5f3;
+      --line-strong: #d3d7ec;
+      --bg: #f4f5fb;
+      --card: rgba(255, 255, 255, .84);
+      --brand: #5b3df0;
+      --brand-2: #3f5ae8;
+      --brand-soft: #eeecff;
+      --grad: linear-gradient(135deg, #6a3fe6 0%, #3f5ae8 100%);
+      --ok: #15803d;
+      --danger: #c62f3e;
+      --danger-soft: #fdecee;
+      --shadow: 0 1px 2px rgba(25, 30, 80, .05), 0 14px 36px rgba(25, 30, 80, .07);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font: 14px/1.5 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(900px 480px at 0% -8%, rgba(124, 58, 237, .11), transparent 62%),
+        radial-gradient(800px 480px at 100% -6%, rgba(59, 108, 246, .13), transparent 62%),
+        var(--bg);
+      background-attachment: fixed;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(91, 61, 240, .2) 1px, transparent 1.4px);
+      background-size: 9px 9px;
+      -webkit-mask-image: linear-gradient(225deg, #000 0%, transparent 30%);
+      mask-image: linear-gradient(225deg, #000 0%, transparent 30%);
+    }
+
+    button, input, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    h1, h2, p { margin: 0; }
+
+    /* ---------- Header ---------- */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      min-height: 68px;
+      padding: 10px clamp(16px, 4vw, 48px);
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 255, 255, .8);
+      -webkit-backdrop-filter: blur(16px) saturate(160%);
+      backdrop-filter: blur(16px) saturate(160%);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      width: 40px; height: 40px; display: grid; place-items: center;
+      border-radius: 12px; background: var(--grad);
+      box-shadow: 0 6px 18px rgba(91, 61, 240, .35);
+    }
+    .brand-mark svg { width: 29px; height: 29px; }
+    .brand-name { font-size: 16px; font-weight: 780; letter-spacing: -.4px; line-height: 1.2; }
+    .brand-caption { color: var(--muted); font-size: 10px; letter-spacing: 1.6px; }
+
+    .steps { display: flex; align-items: center; gap: 8px; }
+    .step {
+      display: flex; align-items: center; gap: 8px;
+      padding: 5px 14px 5px 6px; border-radius: 999px;
+      color: var(--muted); text-decoration: none; font-weight: 650; font-size: 13px;
+      transition: background .15s, color .15s;
+    }
+    .step:hover { background: #eef0fa; color: var(--soft); }
+    .step-num {
+      width: 24px; height: 24px; display: grid; place-items: center;
+      border-radius: 50%; background: #e7e9f6; font-size: 12px; font-weight: 750;
+    }
+    .step[aria-current="page"] { color: var(--brand); background: var(--brand-soft); }
+    .step[aria-current="page"] .step-num { background: var(--grad); color: #fff; }
+    .step-line { width: 34px; height: 2px; border-radius: 2px; background: var(--line-strong); }
+    .header-actions { display: flex; justify-content: flex-end; }
+
+    /* ---------- Buttons ---------- */
+    .button {
+      min-height: 40px; padding: 0 18px;
+      display: inline-flex; justify-content: center; align-items: center; gap: 8px;
+      border: 1px solid var(--line-strong); border-radius: 999px;
+      color: var(--soft); background: #fff; text-decoration: none;
+      font-weight: 680; white-space: nowrap;
+      transition: background .15s, border-color .15s, transform .12s, box-shadow .15s, filter .15s;
+    }
+    .button:hover { border-color: #b9bff0; background: #f8f8ff; color: var(--brand); }
+    .button:active { transform: translateY(1px); }
+    .button svg { width: 16px; height: 16px; flex: 0 0 auto; }
+    .button-primary {
+      border-color: transparent; color: #fff; background: var(--grad);
+      box-shadow: 0 8px 22px rgba(80, 70, 230, .32);
+    }
+    .button-primary:hover { border-color: transparent; color: #fff; background: var(--grad); filter: brightness(1.08); box-shadow: 0 10px 26px rgba(80, 70, 230, .42); }
+    .button-lg { min-height: 52px; width: 100%; font-size: 15px; }
+    .button:focus-visible, .chip:focus-visible, .segment:focus-visible, .add-item:focus-visible,
+    .icon-button:focus-visible, .step:focus-visible {
+      outline: 2px solid var(--brand); outline-offset: 2px;
+    }
+
+    /* ---------- Layout ---------- */
+    .main { width: min(1280px, 100%); margin: 0 auto; padding: 28px clamp(16px, 4vw, 48px) 72px; }
+    .view { display: none; }
+    .view.active { display: block; animation: viewIn .3s ease both; }
+    @keyframes viewIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+    .page-head { margin-bottom: 22px; }
+    .page-head h1 { font-size: 28px; font-weight: 790; letter-spacing: -.7px; line-height: 1.2; }
+    .page-head p { margin-top: 4px; color: var(--muted); font-size: 14px; }
+
+    .edit-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+    .form-column { display: grid; gap: 18px; min-width: 0; }
+    .summary-column { position: sticky; top: 92px; }
+
+    .card {
+      padding: 22px;
+      border: 1px solid rgba(120, 125, 190, .16);
+      border-radius: 18px;
+      background: var(--card);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow);
+    }
+    .card-head { margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .card-head h2 { font-size: 16px; font-weight: 740; letter-spacing: -.2px; }
+    .tag {
+      padding: 3px 10px; border-radius: 999px; background: var(--brand-soft);
+      color: var(--brand); font-size: 10px; font-weight: 750; letter-spacing: 1.1px;
+    }
+
+    .grid-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field { min-width: 0; display: grid; gap: 6px; align-content: start; }
+    .stack > * + * { margin-top: 14px; }
+    label, .label {
+      color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+    }
+    input, textarea {
+      width: 100%; min-width: 0; padding: 10px 13px;
+      border: 1px solid var(--line-strong); border-radius: 11px; outline: none;
+      background: #fff; transition: border-color .15s, box-shadow .15s;
+    }
+    input { height: 44px; }
+    textarea { min-height: 80px; resize: vertical; }
+    input:hover, textarea:hover { border-color: #b9bff0; }
+    input:focus, textarea:focus { border-color: var(--brand); box-shadow: 0 0 0 4px rgba(91, 61, 240, .14); }
+    input::placeholder, textarea::placeholder { color: #a3a8c4; }
+    input.invalid, textarea.invalid { border-color: var(--danger); background: var(--danger-soft); }
+    input.invalid:focus { box-shadow: 0 0 0 4px rgba(198, 47, 62, .15); }
+    .error-text { color: var(--danger); font-size: 12px; font-weight: 600; }
+
+    .segmented { display: flex; flex-wrap: wrap; gap: 8px; }
+    .segment {
+      min-height: 40px; padding: 0 16px; border: 1px solid var(--line-strong); border-radius: 999px;
+      background: #fff; color: var(--soft); font-weight: 650; font-size: 13px;
+      transition: all .15s;
+    }
+    .segment:hover { border-color: #b9bff0; }
+    .segment[aria-checked="true"] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); }
+
+    /* ---------- Items ---------- */
+    .item-list { display: grid; gap: 14px; }
+    .item-card {
+      padding: 16px; display: grid; gap: 14px;
+      border: 1px solid var(--line); border-radius: 15px; background: #fff;
+      transition: border-color .15s, box-shadow .15s;
+    }
+    .item-card:focus-within { border-color: #b9aef8; box-shadow: 0 0 0 4px rgba(91, 61, 240, .08); }
+    .item-card.enter { animation: itemIn .3s ease both; }
+    .item-card.leaving { animation: itemOut .18s ease both; }
+    @keyframes itemIn { from { opacity: 0; transform: translateY(-8px) scale(.985); } to { opacity: 1; transform: none; } }
+    @keyframes itemOut { to { opacity: 0; transform: translateX(14px) scale(.98); } }
+    .item-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+    .item-no {
+      width: 32px; height: 32px; margin-bottom: 6px; display: grid; place-items: center;
+      border-radius: 50%; background: var(--brand-soft); color: var(--brand); font-size: 13px; font-weight: 780;
+    }
+    .item-tools { display: flex; gap: 6px; }
+    .icon-button {
+      width: 42px; height: 44px; display: grid; place-items: center;
+      border: 1px solid var(--line); border-radius: 11px; background: #fff; color: var(--muted);
+      transition: all .15s;
+    }
+    .icon-button:hover { border-color: #b9bff0; color: var(--brand); background: var(--brand-soft); }
+    .icon-button.danger:hover { border-color: #f3b4bb; color: var(--danger); background: var(--danger-soft); }
+    .icon-button svg { width: 17px; height: 17px; }
+
+    .item-numbers { display: grid; grid-template-columns: .8fr 1.5fr 1fr; gap: 12px; }
+    .big-input { height: 56px; padding: 0 14px; font-size: 19px; font-weight: 680; letter-spacing: -.2px; }
+    .input-affix { position: relative; }
+    .affix { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; color: var(--muted); font-size: 17px; font-weight: 650; pointer-events: none; }
+    .affix.prefix { left: 15px; }
+    .affix.suffix { right: 15px; }
+    .has-prefix { padding-left: 36px; }
+    .has-suffix { padding-right: 36px; }
+
+    .item-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px 18px; flex-wrap: wrap; }
+    .chips { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .chips-label { margin-right: 4px; color: var(--muted); font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; }
+    .chip {
+      min-width: 44px; height: 32px; padding: 0 11px; border: 1px solid var(--line-strong); border-radius: 999px;
+      background: #fff; color: var(--soft); font-size: 12px; font-weight: 680; transition: all .15s;
+    }
+    .chip:hover { border-color: var(--brand); color: var(--brand); }
+    .chip.active { border-color: transparent; background: var(--grad); color: #fff; }
+    .line-total { text-align: right; line-height: 1.3; }
+    .line-total small { display: block; color: var(--muted); font-size: 11px; }
+    .line-total strong { font-size: 19px; letter-spacing: -.3px; }
+
+    .add-item {
+      width: 100%; min-height: 54px; margin-top: 14px;
+      border: 1.5px dashed #b9bff0; border-radius: 15px;
+      background: rgba(238, 236, 255, .5); color: var(--brand); font-weight: 720; font-size: 14px;
+      transition: background .15s, border-color .15s;
+    }
+    .add-item:hover { background: var(--brand-soft); border-color: var(--brand); }
+    .banner-error {
+      margin-bottom: 14px; padding: 10px 14px; border: 1px solid #f3b4bb; border-radius: 11px;
+      background: var(--danger-soft); color: var(--danger); font-weight: 650; font-size: 13px;
+    }
+    .autosave { color: var(--muted); font-size: 12px; text-align: right; }
+    .autosave[data-error="true"] { color: var(--danger); }
+
+    /* ---------- Summary ---------- */
+    .summary h2 { font-size: 16px; font-weight: 740; }
+    .sum-rows { margin: 18px 0 0; display: grid; gap: 10px; }
+    .sum-row { display: flex; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 14px; }
+    .sum-row strong { color: var(--ink); font-weight: 650; }
+    .sum-total {
+      margin-top: 8px; padding: 16px; border-radius: 14px;
+      background: var(--grad); color: #fff;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      box-shadow: 0 10px 26px rgba(80, 70, 230, .3);
+    }
+    .sum-total span { font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: .9; }
+    .sum-total strong { font-size: 24px; letter-spacing: -.5px; word-break: break-all; text-align: right; }
+    .bump { animation: bump .32s ease; }
+    @keyframes bump { 40% { transform: scale(1.06); } }
+    .checklist { margin: 18px 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+    .checklist li { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; font-weight: 600; transition: color .2s; }
+    .check {
+      width: 20px; height: 20px; flex: 0 0 auto; display: grid; place-items: center;
+      border: 1.5px solid var(--line-strong); border-radius: 50%; transition: all .2s;
+    }
+    .checklist li.done { color: var(--ok); }
+    .checklist li.done .check { border-color: var(--ok); background: var(--ok); }
+    .checklist li.done .check::after {
+      content: ""; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0;
+      transform: rotate(45deg) translate(-1px, -1px);
+    }
+    .hint { margin-top: 10px; color: var(--muted); font-size: 12px; text-align: center; }
+    kbd { padding: 1px 6px; border: 1px solid var(--line-strong); border-radius: 5px; background: #fff; font: 600 11px ui-monospace, monospace; }
+
+    .mobile-bar {
+      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+      padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+      align-items: center; justify-content: space-between; gap: 14px;
+      border-top: 1px solid var(--line); background: rgba(255, 255, 255, .92);
+      -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+      box-shadow: 0 -8px 30px rgba(25, 30, 80, .08);
+    }
+    .mobile-bar small { display: block; color: var(--muted); font-size: 11px; letter-spacing: .8px; text-transform: uppercase; font-weight: 700; }
+    .mobile-bar strong { font-size: 20px; letter-spacing: -.4px; }
+    .mobile-bar .button { min-height: 48px; padding: 0 22px; }
+
+    /* ---------- Preview page ---------- */
+    .preview-bar {
+      margin: 0 auto 8px; width: min(860px, 100%);
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .preview-title h1 { font-size: 22px; font-weight: 780; letter-spacing: -.5px; }
+    .preview-title p { color: var(--muted); font-size: 13px; }
+    .preview-actions { display: flex; gap: 10px; }
+    .preview-tip { width: min(860px, 100%); margin: 0 auto 18px; color: var(--muted); font-size: 12px; }
+    .invoice-wrap { display: flex; justify-content: center; }
+
+    .invoice {
+      width: min(860px, 100%); overflow: hidden; color: #1a1f3a; background: #fff;
+      border: 1px solid var(--line); border-radius: 8px;
+      box-shadow: 0 2px 4px rgba(25, 30, 80, .05), 0 28px 70px rgba(25, 30, 80, .13);
+    }
+    .invoice-stripe { height: 8px; background: var(--grad); }
+    .invoice-body { padding: clamp(22px, 5vw, 54px); }
+    .inv-top { padding-bottom: 28px; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; border-bottom: 1px solid #e8ebf5; }
+    .inv-seller { display: flex; align-items: flex-start; gap: 14px; }
+    .inv-logo { width: 44px; height: 44px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: var(--grad); }
+    .inv-logo svg { width: 32px; height: 32px; }
+    .inv-name { margin: 0 0 6px; font-size: 21px; font-weight: 790; letter-spacing: -.5px; line-height: 1.2; }
+    .inv-details { color: #5b6280; font-size: 12px; line-height: 1.7; white-space: pre-line; }
+    .inv-title { color: var(--brand); font-size: 28px; font-weight: 800; letter-spacing: 1.6px; text-align: right; line-height: 1.2; }
+    .inv-number { margin-top: 4px; color: #5b6280; font-size: 12px; text-align: right; }
+    .inv-parties { padding: 26px 0; display: grid; grid-template-columns: 1.2fr 1fr; gap: 30px; }
+    .inv-label { margin-bottom: 8px; color: #8087a6; font-size: 10px; font-weight: 760; letter-spacing: 1.5px; }
+    .inv-customer-name { margin-bottom: 4px; font-size: 16px; font-weight: 740; }
+    .inv-customer-details { color: #5b6280; font-size: 12px; line-height: 1.7; white-space: pre-line; }
+    .inv-meta-row { padding: 6px 0; display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed #e4e8f4; color: #5b6280; font-size: 12px; }
+    .inv-meta-row:last-child { border-bottom: 0; }
+    .inv-meta-row strong { color: #1a1f3a; font-weight: 680; text-align: right; }
+    .table-scroll { overflow-x: auto; }
+    .inv-table { width: 100%; min-width: 540px; border-collapse: collapse; }
+    .inv-table th {
+      padding: 11px 10px; background: #f3f4fc; color: #5b6280; text-align: left;
+      font-size: 10px; font-weight: 760; letter-spacing: .9px; text-transform: uppercase;
+    }
+    .inv-table th:first-child { border-radius: 8px 0 0 8px; padding-left: 14px; }
+    .inv-table th:last-child { border-radius: 0 8px 8px 0; padding-right: 14px; }
+    .inv-table td { padding: 14px 10px; border-bottom: 1px solid #edf0f8; color: #454b6e; font-size: 13px; vertical-align: top; }
+    .inv-table td:first-child { padding-left: 14px; color: #8087a6; }
+    .inv-table td:last-child { padding-right: 14px; }
+    .inv-table .num { text-align: right; white-space: nowrap; }
+    .inv-table .desc { color: #1a1f3a; font-weight: 640; }
+    .inv-table .strong { color: #1a1f3a; font-weight: 700; }
+    .inv-table small { display: block; margin-top: 2px; color: #8087a6; font-size: 10px; }
+    .inv-empty { padding: 28px 10px !important; color: #8087a6 !important; text-align: center; }
+    .inv-bottom { margin-top: 26px; display: grid; grid-template-columns: 1fr 280px; gap: 34px; align-items: start; break-inside: avoid; }
+    .inv-notes { color: #5b6280; font-size: 12px; line-height: 1.7; white-space: pre-line; }
+    .inv-words { margin-top: 18px; padding: 12px 14px; border-radius: 10px; background: #f6f6fe; font-size: 12px; color: #454b6e; }
+    .inv-words strong { display: block; margin-bottom: 2px; color: #8087a6; font-size: 10px; letter-spacing: 1.4px; text-transform: uppercase; }
+    .inv-totals { display: grid; gap: 10px; }
+    .inv-total-row { display: flex; justify-content: space-between; gap: 16px; color: #5b6280; font-size: 13px; }
+    .inv-total-row strong { color: #1a1f3a; font-weight: 680; }
+    .inv-grand {
+      margin-top: 4px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      border-radius: 11px; background: var(--grad); color: #fff; font-size: 12px; font-weight: 720; letter-spacing: .8px; text-transform: uppercase;
+    }
+    .inv-grand strong { font-size: 20px; letter-spacing: -.3px; text-transform: none; }
+    .inv-sign-row { margin-top: 40px; display: flex; justify-content: flex-end; break-inside: avoid; }
+    .inv-sign { width: 230px; color: #5b6280; font-size: 12px; text-align: center; }
+    .inv-sign span { display: block; margin-top: 46px; padding-top: 7px; border-top: 1px solid #b4bad6; }
+    .inv-foot { margin-top: 34px; padding-top: 14px; border-top: 1px solid #e8ebf5; color: #8087a6; font-size: 11px; text-align: center; line-height: 1.7; }
+
+    /* ---------- Misc ---------- */
+    .toast {
+      position: fixed; right: 24px; bottom: 24px; z-index: 40; max-width: min(360px, calc(100vw - 32px));
+      padding: 12px 18px; border-radius: 12px; color: #fff; background: #1d2145; font-weight: 600;
+      box-shadow: 0 12px 32px rgba(20, 24, 60, .3);
+      opacity: 0; pointer-events: none; transform: translateY(8px); transition: opacity .2s, transform .2s;
+    }
+    .toast.visible { opacity: 1; transform: none; }
+    dialog {
+      width: calc(100% - 32px); max-width: 400px; padding: 26px; border: 0; border-radius: 20px;
+      color: var(--ink); box-shadow: 0 30px 80px rgba(20, 24, 60, .35);
+    }
+    dialog::backdrop { background: rgba(20, 24, 60, .42); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    dialog h2 { font-size: 18px; font-weight: 760; }
+    dialog p { margin-top: 6px; color: var(--muted); }
+    .dialog-actions { margin-top: 22px; display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1020px) {
+      .edit-layout { grid-template-columns: 1fr; }
+      .summary-column { position: static; }
+      .summary .button-lg, .summary .hint { display: none; }
+      .mobile-bar { display: flex; }
+      .main { padding-bottom: 110px; }
+    }
+    @media (max-width: 720px) {
+      .app-header { grid-template-columns: 1fr auto; }
+      .steps { display: none; }
+      .page-head h1 { font-size: 24px; }
+      .card { padding: 16px; border-radius: 16px; }
+      .inv-parties, .inv-bottom { grid-template-columns: 1fr; gap: 20px; }
+      .inv-top { flex-direction: column; }
+      .inv-title, .inv-number { text-align: left; }
+      .preview-actions { width: 100%; }
+      .preview-actions .button { flex: 1; }
+    }
+    @media (max-width: 520px) {
+      .brand-caption { display: none; }
+      .button-label-new { display: none; }
+      .grid-two { grid-template-columns: 1fr; }
+      .item-numbers { grid-template-columns: 1fr 1fr; }
+      .item-numbers .field:nth-child(2) { grid-column: 1 / -1; order: 3; }
+      .item-foot { flex-direction: column; align-items: stretch; }
+      .line-total { text-align: left; }
+      .toast { right: 16px; left: 16px; bottom: 88px; max-width: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation: none !important; transition: none !important; }
+    }
+
+    /* ---------- Print: clean white invoice only ---------- */
+    @media print {
+      @page { size: A4; margin: 12mm; }
+      html, body { background: #fff !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      body::before { display: none; }
+      .app-header, .view-edit, .preview-bar, .preview-tip, .toast, .mobile-bar, dialog { display: none !important; }
+      .view-preview { display: block !important; animation: none; }
+      .main { width: auto; padding: 0; }
+      .invoice { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+      .invoice-body { padding: 8mm 0 0; }
+      .table-scroll { overflow: visible; }
+      .inv-table { min-width: 0; }
+      .inv-table tr { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand" aria-label="Rawal Co Invoice Studio">
+      <div class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 9h8" fill="none" stroke="#f3dca0" stroke-linecap="round" stroke-width="2.5"/>
+          <path d="M11 30V11h9.4c5.1 0 8.2 2.7 8.2 7 0 3-1.6 5.2-4.3 6.2l5.1 5.8h-6.5l-4.4-5.2h-2.1V30H11Zm5.4-10h3.8c1.9 0 2.9-.7 2.9-2s-1-2-2.9-2h-3.8v4Z" fill="#fff"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Rawal Co</div>
+        <div class="brand-caption">INVOICE STUDIO</div>
+      </div>
+    </div>
+
+    <nav class="steps" aria-label="Progress">
+      <a class="step" id="step-edit" href="#/" aria-label="Step 1: Create bill"><span class="step-num">1</span><span class="step-text">Create bill</span></a>
+      <span class="step-line" aria-hidden="true"></span>
+      <a class="step" id="step-preview" href="#/preview" aria-label="Step 2: Preview and print"><span class="step-num">2</span><span class="step-text">Preview &amp; print</span></a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="button" id="new-invoice" type="button" aria-label="Start a new invoice">
+        <span aria-hidden="true">＋</span><span class="button-label-new">New invoice</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- ============ PAGE 1: CREATE BILL ============ -->
+    <section class="view view-edit active" id="view-edit" aria-label="Create invoice">
+      <div class="page-head">
+        <h1>Create invoice</h1>
+        <p>Fill in the details, add your items, then generate a professional bill.</p>
+      </div>
+
+      <div class="edit-layout">
+        <div class="form-column">
+          <div class="card">
+            <div class="card-head"><h2>Invoice details</h2><span class="tag">STEP 1</span></div>
+            <div class="grid-two">
+              <div class="field">
+                <label for="invoice-number">Invoice number</label>
+                <input id="invoice-number" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="invoice-date">Invoice date</label>
+                <input id="invoice-date" type="date">
+              </div>
+            </div>
+            <div class="field" style="margin-top:14px">
+              <span class="label" id="terms-label">Payment terms</span>
+              <div class="segmented" id="terms" role="radiogroup" aria-labelledby="terms-label">
+                <button class="segment" type="button" role="radio" data-terms="0">Due on receipt</button>
+                <button class="segment" type="button" role="radio" data-terms="7">7 days</button>
+                <button class="segment" type="button" role="radio" data-terms="15">15 days</button>
+                <button class="segment" type="button" role="radio" data-terms="30">30 days</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Your business</h2><span class="tag">FROM</span></div>
+            <div class="stack">
+              <div class="field">
+                <label for="business-name">Business name</label>
+                <input id="business-name" data-section="business" data-key="name" placeholder="Rawal Co">
+              </div>
+              <div class="field">
+                <label for="business-address">Business address</label>
+                <textarea id="business-address" data-section="business" data-key="address" placeholder="Street, city, state, PIN code"></textarea>
+              </div>
+              <div class="grid-two">
+                <div class="field">
+                  <label for="business-phone">Phone number</label>
+                  <input id="business-phone" data-section="business" data-key="phone" type="tel" placeholder="+91 98765 43210">
+                </div>
+                <div class="field">
+                  <label for="business-gstin">GSTIN (optional)</label>
+                  <input id="business-gstin" data-section="business" data-key="gstin" placeholder="GST identification number">
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Customer details</h2><span class="tag">BILL TO</span></div>
+            <div class="stack">
+              <div class="field">
+                <label for="customer-name">Customer name</label>
+                <input id="customer-name" data-section="customer" data-key="name" placeholder="Customer or company name" aria-describedby="customer-error">
+                <div class="error-text" id="customer-error" role="alert" hidden></div>
+              </div>
+              <div class="grid-two">
+                <div class="field">
+                  <label for="customer-phone">Phone number</label>
+                  <input id="customer-phone" data-section="customer" data-key="phone" type="tel" placeholder="+91 98765 43210">
+                </div>
+                <div class="field">
+                  <label for="customer-gstin">GSTIN (optional)</label>
+                  <input id="customer-gstin" data-section="customer" data-key="gstin" placeholder="GSTIN">
+                </div>
+              </div>
+              <div class="field">
+                <label for="customer-address">Billing address</label>
+                <textarea id="customer-address" data-section="customer" data-key="address" placeholder="Street, city, state, PIN code"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Items &amp; tax</h2><span class="tag">STEP 2</span></div>
+            <div class="banner-error" id="items-error" role="alert" hidden></div>
+            <div class="item-list" id="item-list"></div>
+            <button class="add-item" id="add-item" type="button">＋ Add another item</button>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>Payment note</h2><span class="tag">OPTIONAL</span></div>
+            <div class="field">
+              <label for="notes">Note or payment instructions</label>
+              <textarea id="notes" placeholder="e.g. Bank: HDFC · A/C 0000 0000 · IFSC HDFC0000000 · UPI: name@bank"></textarea>
+            </div>
+          </div>
+          <div class="autosave" id="save-status" role="status" aria-live="polite">Draft is saved on this device.</div>
+        </div>
+
+        <aside class="summary-column" aria-label="Bill summary">
+          <div class="card summary">
+            <div class="card-head"><h2>Bill summary</h2><span class="tag" id="sum-count">0 ITEMS</span></div>
+            <div class="sum-rows">
+              <div class="sum-row"><span>Subtotal</span><strong id="sum-subtotal">₹0.00</strong></div>
+              <div class="sum-row"><span>GST total</span><strong id="sum-gst">₹0.00</strong></div>
+              <div class="sum-total"><span>Total due</span><strong id="sum-total">₹0.00</strong></div>
+            </div>
+            <ul class="checklist" aria-label="Checklist">
+              <li id="chk-customer"><span class="check" aria-hidden="true"></span>Customer name added</li>
+              <li id="chk-items"><span class="check" aria-hidden="true"></span>Items with price added</li>
+            </ul>
+            <button class="button button-primary button-lg" id="generate" type="button">
+              Generate bill
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+            <div class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> to generate</div>
+          </div>
+        </aside>
+      </div>
+
+      <div class="mobile-bar">
+        <div><small>Total due</small><strong id="mobile-total">₹0.00</strong></div>
+        <button class="button button-primary" id="mobile-generate" type="button">Generate bill →</button>
+      </div>
+    </section>
+
+    <!-- ============ PAGE 2: PREVIEW & PRINT ============ -->
+    <section class="view view-preview" id="view-preview" aria-label="Invoice preview">
+      <div class="preview-bar">
+        <div class="preview-title">
+          <h1>Your bill is ready</h1>
+          <p>Review the invoice below, then print it.</p>
+        </div>
+        <div class="preview-actions">
+          <a class="button" href="#/">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Edit invoice
+          </a>
+          <button class="button button-primary" id="print-invoice" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/></svg>
+            Print invoice
+          </button>
+        </div>
+      </div>
+      <p class="preview-tip">Tip: choose “Save as PDF” in the print window to download a copy you can share.</p>
+
+      <div class="invoice-wrap">
+        <article class="invoice" id="invoice">
+          <div class="invoice-stripe"></div>
+          <div class="invoice-body">
+            <div class="inv-top">
+              <div class="inv-seller">
+                <div class="inv-logo" aria-hidden="true">
+                  <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M9 9h8" fill="none" stroke="#f3dca0" stroke-linecap="round" stroke-width="2.5"/>
+                    <path d="M11 30V11h9.4c5.1 0 8.2 2.7 8.2 7 0 3-1.6 5.2-4.3 6.2l5.1 5.8h-6.5l-4.4-5.2h-2.1V30H11Zm5.4-10h3.8c1.9 0 2.9-.7 2.9-2s-1-2-2.9-2h-3.8v4Z" fill="#fff"/>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="inv-name" id="inv-business-name"></h2>
+                  <div class="inv-details" id="inv-business-details"></div>
+                </div>
+              </div>
+              <div>
+                <div class="inv-title" id="inv-title">INVOICE</div>
+                <div class="inv-number" id="inv-number"></div>
+              </div>
+            </div>
+
+            <div class="inv-parties">
+              <div>
+                <div class="inv-label">BILLED TO</div>
+                <div class="inv-customer-name" id="inv-customer-name"></div>
+                <div class="inv-customer-details" id="inv-customer-details"></div>
+              </div>
+              <div>
+                <div class="inv-meta-row"><span>Invoice date</span><strong id="inv-date"></strong></div>
+                <div class="inv-meta-row"><span>Payment terms</span><strong id="inv-terms"></strong></div>
+                <div class="inv-meta-row"><span>Due date</span><strong id="inv-due"></strong></div>
+              </div>
+            </div>
+
+            <div class="table-scroll">
+              <table class="inv-table">
+                <thead>
+                  <tr>
+                    <th style="width:6%">#</th>
+                    <th style="width:38%">Description</th>
+                    <th class="num">Qty</th>
+                    <th class="num">Rate</th>
+                    <th class="num">GST</th>
+                    <th class="num">Amount</th>
+                  </tr>
+                </thead>
+                <tbody id="inv-items"></tbody>
+              </table>
+            </div>
+
+            <div class="inv-bottom">
+              <div>
+                <div class="inv-label">NOTE</div>
+                <div class="inv-notes" id="inv-notes"></div>
+                <div class="inv-words"><strong>Amount in words</strong><span id="inv-words"></span></div>
+              </div>
+              <div class="inv-totals">
+                <div class="inv-total-row"><span>Subtotal</span><strong id="inv-subtotal"></strong></div>
+                <div class="inv-total-row"><span>GST total</span><strong id="inv-gst"></strong></div>
+                <div class="inv-grand"><span>Total due</span><strong id="inv-total"></strong></div>
+              </div>
+            </div>
+
+            <div class="inv-sign-row">
+              <div class="inv-sign">For <b id="inv-sign-name"></b><span>Authorised signatory</span></div>
+            </div>
+
+            <div class="inv-foot">Thank you for your business.<br>This is a computer-generated invoice.</div>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="confirm-dialog">
+    <form method="dialog">
+      <h2>Start a new invoice?</h2>
+      <p>This clears the draft saved on this device and starts a fresh bill.</p>
+      <div class="dialog-actions">
+        <button class="button" value="cancel">Cancel</button>
+        <button class="button button-primary" value="confirm">Start new</button>
+      </div>
+    </form>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var storageKey = "ledger-invoice-draft-v1";
+      var TERMS = [0, 7, 15, 30];
+      var GST_PRESETS = [0, 5, 12, 18, 28];
+      var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function byId(id) { return document.getElementById(id); }
+      var viewEdit = byId("view-edit");
+      var viewPreview = byId("view-preview");
+      var itemList = byId("item-list");
+      var saveStatus = byId("save-status");
+      var toast = byId("toast");
+      var toastTimer;
+      var removing = false;
+      var lastTotalText = "";
+
+      /* ---------- helpers ---------- */
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function round2(n) { return Math.round((n + Number.EPSILON) * 100) / 100; }
+      function money(value) {
+        return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 })
+          .format(Number.isFinite(value) ? value : 0);
+      }
+      function normalizeGstRate(value, fallback) {
+        var rate = Number(value);
+        if (!Number.isFinite(rate)) return fallback;
+        return Math.max(0, Math.min(100, rate));
+      }
+      function formatQty(q) { return String(Math.round(q * 1000) / 1000); }
+      function toLocalISO(d) { return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+      function formatDate(d) {
+        if (!d || Number.isNaN(d.getTime())) return "—";
+        return new Intl.DateTimeFormat("en-IN", { day: "2-digit", month: "short", year: "numeric" }).format(d);
+      }
+      function parseISODate(value) {
+        if (!value) return null;
+        var d = new Date(value + "T00:00:00");
+        return Number.isNaN(d.getTime()) ? null : d;
+      }
+      /* keep digits and a single dot; limit decimals */
+      function sanitizeNumber(value, maxDecimals) {
+        var v = String(value).replace(/[^0-9.]/g, "");
+        var dot = v.indexOf(".");
+        if (dot !== -1) {
+          v = v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, "").slice(0, maxDecimals);
+        }
+        return v;
+      }
+
+      /* ---------- amount in words (Indian numbering) ---------- */
+      var ONES = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
+        "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+      var TENS = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+      function belowThousand(n) {
+        var out = [];
+        if (n >= 100) { out.push(ONES[Math.floor(n / 100)] + " Hundred"); n = n % 100; }
+        if (n >= 20) out.push(TENS[Math.floor(n / 10)] + (n % 10 ? " " + ONES[n % 10] : ""));
+        else if (n > 0) out.push(ONES[n]);
+        return out.join(" ");
+      }
+      function wholeWords(n) {
+        if (n === 0) return "Zero";
+        var parts = [];
+        var crore = Math.floor(n / 10000000); n = n % 10000000;
+        var lakh = Math.floor(n / 100000); n = n % 100000;
+        var thousand = Math.floor(n / 1000); n = n % 1000;
+        if (crore) parts.push(wholeWords(crore) + " Crore");
+        if (lakh) parts.push(belowThousand(lakh) + " Lakh");
+        if (thousand) parts.push(belowThousand(thousand) + " Thousand");
+        if (n) parts.push(belowThousand(n));
+        return parts.join(" ");
+      }
+      function amountInWords(amount) {
+        if (!Number.isFinite(amount) || amount < 0 || amount >= 1e12) return "—";
+        var cents = Math.round(amount * 100);
+        var rupees = Math.floor(cents / 100);
+        var paise = cents % 100;
+        if (rupees === 0 && paise > 0) return belowThousand(paise) + " Paise Only";
+        return "Rupees " + wholeWords(rupees) + (paise ? " and " + belowThousand(paise) + " Paise" : "") + " Only";
+      }
+
+      /* ---------- state ---------- */
+      function blankItem() { return { description: "", quantity: 1, rate: 0, gstRate: 18 }; }
+      function newState() {
+        var now = new Date();
+        return {
+          invoiceNumber: "INV-" + now.getFullYear() + "-" + String(Date.now()).slice(-6),
+          date: toLocalISO(now),
+          terms: 0,
+          business: { name: "Rawal Co", address: "", phone: "", gstin: "" },
+          customer: { name: "", phone: "", address: "", gstin: "" },
+          items: [blankItem()],
+          notes: ""
+        };
+      }
+      var state = newState();
+
+      function persistDraft() {
+        try {
+          window.localStorage.setItem(storageKey, JSON.stringify(state));
+          saveStatus.textContent = "Draft saved on this device.";
+          saveStatus.removeAttribute("data-error");
+        } catch (error) {
+          saveStatus.textContent = "Could not save draft. Check this browser's storage settings.";
+          saveStatus.setAttribute("data-error", "true");
+        }
+      }
+
+      function loadDraft() {
+        try {
+          var saved = window.localStorage.getItem(storageKey);
+          if (!saved) return;
+          var parsed = JSON.parse(saved);
+          if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.items)) {
+            throw new Error("Saved draft has an invalid format.");
+          }
+          state = Object.assign(state, parsed);
+          delete state.gstRate;
+          state.business = Object.assign({ name: "", address: "", phone: "", gstin: "" }, parsed.business || {});
+          if (state.business.name === "Your Business Name") state.business.name = "Rawal Co";
+          state.customer = Object.assign({ name: "", address: "", phone: "", gstin: "" }, parsed.customer || {});
+          state.items = parsed.items.map(function (item) {
+            return {
+              description: String(item.description || ""),
+              quantity: Math.max(0, Number(item.quantity) || 0),
+              rate: Math.max(0, Number(item.rate) || 0),
+              gstRate: normalizeGstRate(item.gstRate === undefined ? parsed.gstRate : item.gstRate, 18)
+            };
+          });
+          if (!state.items.length) state.items.push(blankItem());
+          state.notes = String(parsed.notes || "");
+          state.terms = TERMS.indexOf(Number(parsed.terms)) !== -1 ? Number(parsed.terms) : 0;
+        } catch (error) {
+          saveStatus.textContent = "Saved draft could not be loaded. A new invoice is ready.";
+          saveStatus.setAttribute("data-error", "true");
+        }
+      }
+
+      /* ---------- calculations ---------- */
+      function lineCalc(item) {
+        var q = Math.max(0, Number(item.quantity) || 0);
+        var r = Math.max(0, Number(item.rate) || 0);
+        var g = normalizeGstRate(item.gstRate, 0);
+        var subtotal = round2(q * r);
+        var tax = round2(subtotal * g / 100);
+        return { quantity: q, rate: r, gstRate: g, subtotal: subtotal, tax: tax, total: round2(subtotal + tax) };
+      }
+      function isFilled(item) { return String(item.description || "").trim() !== "" || Number(item.rate) > 0; }
+      function totals() {
+        var t = { subtotal: 0, tax: 0, total: 0, count: 0, ready: true };
+        state.items.forEach(function (item) {
+          if (!isFilled(item)) return;
+          var c = lineCalc(item);
+          t.count++;
+          t.subtotal += c.subtotal;
+          t.tax += c.tax;
+          t.total += c.total;
+          if (!String(item.description).trim() || !(c.rate > 0) || !(c.quantity > 0)) t.ready = false;
+        });
+        t.subtotal = round2(t.subtotal); t.tax = round2(t.tax); t.total = round2(t.total);
+        if (t.count === 0) t.ready = false;
+        return t;
+      }
+
+      /* ---------- items editor ---------- */
+      var ICON_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>';
+      var ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M10 11v6m4-6v6M5 7l1 14h12l1-14M9 7V4h6v3"/></svg>';
+
+      function itemHtml(item, i) {
+        var chips = GST_PRESETS.map(function (p) {
+          return '<button type="button" class="chip" data-gst-chip="' + p + '" data-item-index="' + i + '" aria-pressed="false">' + p + '%</button>';
+        }).join("");
+        return '<div class="item-card" data-index="' + i + '">' +
+          '<div class="item-head">' +
+            '<span class="item-no" aria-hidden="true">' + (i + 1) + '</span>' +
+            '<div class="field"><label for="item-description-' + i + '">Item name</label>' +
+            '<input id="item-description-' + i + '" data-item-index="' + i + '" data-item-field="description" autocomplete="off" value="' + escapeHtml(item.description) + '" placeholder="Product or service"></div>' +
+            '<div class="item-tools">' +
+              '<button class="icon-button" type="button" data-duplicate-index="' + i + '" aria-label="Duplicate item ' + (i + 1) + '" title="Duplicate">' + ICON_COPY + '</button>' +
+              '<button class="icon-button danger" type="button" data-remove-index="' + i + '" aria-label="Remove item ' + (i + 1) + '" title="Remove">' + ICON_TRASH + '</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="item-numbers">' +
+            '<div class="field"><label for="item-quantity-' + i + '">Qty</label>' +
+              '<input class="big-input" id="item-quantity-' + i + '" type="text" inputmode="decimal" autocomplete="off" maxlength="9" placeholder="1" data-item-index="' + i + '" data-item-field="quantity" value="' + escapeHtml(formatQty(item.quantity)) + '"></div>' +
+            '<div class="field"><label for="item-rate-' + i + '">Price / Rate</label>' +
+              '<div class="input-affix"><span class="affix prefix" aria-hidden="true">₹</span>' +
+              '<input class="big-input has-prefix" id="item-rate-' + i + '" type="text" inputmode="decimal" autocomplete="off" maxlength="12" placeholder="0.00" data-item-index="' + i + '" data-item-field="rate" value="' + (item.rate ? escapeHtml(item.rate) : "") + '"></div></div>' +
+            '<div class="field"><label for="item-gst-' + i + '">GST %</label>' +
+              '<div class="input-affix">' +
+              '<input class="big-input has-suffix" id="item-gst-' + i + '" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="0" data-item-index="' + i + '" data-item-field="gstRate" value="' + escapeHtml(item.gstRate) + '">' +
+              '<span class="affix suffix" aria-hidden="true">%</span></div></div>' +
+          '</div>' +
+          '<div class="item-foot">' +
+            '<div class="chips" role="group" aria-label="Quick GST rates"><span class="chips-label">GST</span>' + chips + '</div>' +
+            '<div class="line-total"><small data-line-tax></small><strong data-line-total></strong></div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      function renderItems(focusIndex, animateIndex) {
+        itemList.innerHTML = state.items.map(itemHtml).join("");
+        state.items.forEach(function (_, i) { updateItemRow(i); });
+        if (animateIndex !== undefined && itemList.children[animateIndex]) {
+          itemList.children[animateIndex].classList.add("enter");
+        }
+        if (focusIndex !== undefined && itemList.children[focusIndex]) {
+          var first = itemList.children[focusIndex].querySelector("input");
+          if (first) first.focus({ preventScroll: false });
+        }
+      }
+
+      function updateItemRow(i) {
+        var row = itemList.children[i];
+        if (!row) return;
+        var calc = lineCalc(state.items[i]);
+        row.querySelector("[data-line-total]").textContent = money(calc.total);
+        row.querySelector("[data-line-tax]").textContent = "incl. GST " + money(calc.tax);
+        row.querySelectorAll("[data-gst-chip]").forEach(function (chip) {
+          var active = Number(chip.dataset.gstChip) === calc.gstRate;
+          chip.classList.toggle("active", active);
+          chip.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+
+      /* ---------- summary & invoice ---------- */
+      function updateSummary() {
+        var t = totals();
+        byId("sum-subtotal").textContent = money(t.subtotal);
+        byId("sum-gst").textContent = money(t.tax);
+        var totalText = money(t.total);
+        byId("sum-total").textContent = totalText;
+        byId("mobile-total").textContent = totalText;
+        byId("sum-count").textContent = t.count + (t.count === 1 ? " ITEM" : " ITEMS");
+        byId("chk-customer").classList.toggle("done", state.customer.name.trim() !== "");
+        byId("chk-items").classList.toggle("done", t.ready);
+        if (totalText !== lastTotalText) {
+          lastTotalText = totalText;
+          var el = byId("sum-total");
+          el.classList.remove("bump");
+          void el.offsetWidth;
+          el.classList.add("bump");
+        }
+      }
+
+      function termsLabel() { return state.terms === 0 ? "Due on receipt" : "Net " + state.terms + " days"; }
+      function invoiceTitle() {
+        return "Invoice " + (state.invoiceNumber || "") + " — " + (state.business.name || "Rawal Co");
+      }
+
+      function renderInvoice() {
+        var b = state.business, c = state.customer;
+        var t = totals();
+        byId("inv-business-name").textContent = b.name || "Rawal Co";
+        byId("inv-business-details").textContent =
+          [b.address, b.phone ? "Phone: " + b.phone : "", b.gstin ? "GSTIN: " + b.gstin : ""].filter(Boolean).join("\n");
+        byId("inv-title").textContent = b.gstin && b.gstin.trim() ? "TAX INVOICE" : "INVOICE";
+        byId("inv-number").textContent = "No. " + (state.invoiceNumber || "—");
+        byId("inv-customer-name").textContent = c.name || "Customer name";
+        byId("inv-customer-details").textContent =
+          [c.address, c.phone ? "Phone: " + c.phone : "", c.gstin ? "GSTIN: " + c.gstin : ""].filter(Boolean).join("\n");
+        var d = parseISODate(state.date);
+        byId("inv-date").textContent = formatDate(d);
+        byId("inv-terms").textContent = termsLabel();
+        var due = null;
+        if (d) { due = new Date(d.getTime()); due.setDate(due.getDate() + state.terms); }
+        byId("inv-due").textContent = formatDate(due);
+        byId("inv-notes").textContent = state.notes.trim() ||
+          (state.terms === 0 ? "Payment is due on receipt." : "Payment is due within " + state.terms + " days of the invoice date.");
+
+        var rows = [];
+        var n = 0;
+        state.items.forEach(function (item) {
+          if (!isFilled(item)) return;
+          n++;
+          var calc = lineCalc(item);
+          rows.push('<tr><td>' + n + '</td>' +
+            '<td class="desc">' + escapeHtml(String(item.description).trim() || "Item") + '</td>' +
+            '<td class="num">' + escapeHtml(formatQty(calc.quantity)) + '</td>' +
+            '<td class="num">' + money(calc.rate) + '</td>' +
+            '<td class="num">' + escapeHtml(String(calc.gstRate)) + '%<small>' + money(calc.tax) + '</small></td>' +
+            '<td class="num strong">' + money(calc.total) + '</td></tr>');
+        });
+        byId("inv-items").innerHTML = rows.length ? rows.join("") : '<tr><td class="inv-empty" colspan="6">No items added yet.</td></tr>';
+        byId("inv-subtotal").textContent = money(t.subtotal);
+        byId("inv-gst").textContent = money(t.tax);
+        byId("inv-total").textContent = money(t.total);
+        byId("inv-words").textContent = amountInWords(t.total);
+        byId("inv-sign-name").textContent = b.name || "Rawal Co";
+      }
+
+      function afterChange() {
+        updateSummary();
+        renderInvoice();
+        persistDraft();
+        if (viewPreview.classList.contains("active")) document.title = invoiceTitle();
+      }
+
+      function updateTerms() {
+        document.querySelectorAll("#terms [data-terms]").forEach(function (btn) {
+          btn.setAttribute("aria-checked", Number(btn.dataset.terms) === state.terms ? "true" : "false");
+        });
+      }
+
+      function fillForm() {
+        byId("invoice-number").value = state.invoiceNumber || "";
+        byId("invoice-date").value = state.date || "";
+        document.querySelectorAll("[data-section]").forEach(function (input) {
+          input.value = state[input.dataset.section][input.dataset.key] || "";
+        });
+        byId("notes").value = state.notes || "";
+        renderItems();
+        updateTerms();
+        updateSummary();
+        renderInvoice();
+      }
+
+      /* ---------- validation ---------- */
+      function clearErrors() {
+        document.querySelectorAll(".invalid").forEach(function (el) {
+          el.classList.remove("invalid");
+          el.removeAttribute("aria-invalid");
+        });
+        byId("customer-error").hidden = true;
+        byId("items-error").hidden = true;
+      }
+      function collectErrors() {
+        var errors = [];
+        if (!state.customer.name.trim()) {
+          errors.push({ el: byId("customer-name"), kind: "customer", msg: "Enter the customer name to continue." });
+        }
+        var filled = 0;
+        state.items.forEach(function (item, index) {
+          if (!isFilled(item)) return;
+          filled++;
+          var row = itemList.children[index];
+          if (!row) return;
+          var c = lineCalc(item);
+          if (!String(item.description).trim()) errors.push({ el: row.querySelector('[data-item-field="description"]'), kind: "items" });
+          if (!(c.quantity > 0)) errors.push({ el: row.querySelector('[data-item-field="quantity"]'), kind: "items" });
+          if (!(c.rate > 0)) errors.push({ el: row.querySelector('[data-item-field="rate"]'), kind: "items" });
+        });
+        if (filled === 0 && itemList.children[0]) {
+          var first = itemList.children[0];
+          errors.push({ el: first.querySelector('[data-item-field="description"]'), kind: "items" });
+          errors.push({ el: first.querySelector('[data-item-field="rate"]'), kind: "items" });
+        }
+        errors.filledCount = filled;
+        return errors;
+      }
+      function showErrors(errors) {
+        clearErrors();
+        var itemsMsg = errors.filledCount === 0
+          ? "Add at least one item with a name and a price."
+          : "Every item needs a name, a quantity and a price.";
+        errors.forEach(function (err) {
+          err.el.classList.add("invalid");
+          err.el.setAttribute("aria-invalid", "true");
+          if (err.kind === "customer") {
+            var ce = byId("customer-error"); ce.textContent = err.msg; ce.hidden = false;
+          } else {
+            var ie = byId("items-error"); ie.textContent = itemsMsg; ie.hidden = false;
+          }
+        });
+        if (errors.length) {
+          showToast("Please fix the highlighted fields.");
+          var target = errors[0].el;
+          target.scrollIntoView({ block: "center", behavior: reduceMotion ? "auto" : "smooth" });
+          target.focus({ preventScroll: true });
+        }
+      }
+
+      /* ---------- routing ---------- */
+      function showView(name) {
+        viewEdit.classList.toggle("active", name === "edit");
+        viewPreview.classList.toggle("active", name === "preview");
+        var se = byId("step-edit"), sp = byId("step-preview");
+        if (name === "edit") { se.setAttribute("aria-current", "page"); sp.removeAttribute("aria-current"); }
+        else { sp.setAttribute("aria-current", "page"); se.removeAttribute("aria-current"); }
+        document.title = name === "preview" ? invoiceTitle() : "Create invoice — " + (state.business.name || "Rawal Co");
+        window.scrollTo(0, 0);
+      }
+      function applyRoute() {
+        var wantPreview = window.location.hash === "#/preview";
+        if (wantPreview) {
+          var errors = collectErrors();
+          if (errors.length) {
+            history.replaceState(null, "", "#/");
+            showView("edit");
+            showErrors(errors);
+            return;
+          }
+          clearErrors();
+          renderInvoice();
+          showView("preview");
+          return;
+        }
+        showView("edit");
+      }
+      function navigate(hash) {
+        var current = window.location.hash === "#/preview" ? "#/preview" : "#/";
+        if (current === hash) applyRoute(); else window.location.hash = hash;
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("visible");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.remove("visible"); }, 2800);
+      }
+
+      /* ---------- events ---------- */
+      viewEdit.addEventListener("input", function (event) {
+        var input = event.target;
+        if (input.classList.contains("invalid")) {
+          input.classList.remove("invalid");
+          input.removeAttribute("aria-invalid");
+          if (input.id === "customer-name") byId("customer-error").hidden = true;
+          if (!itemList.querySelector(".invalid")) byId("items-error").hidden = true;
+        }
+        if (input.matches("[data-section]")) {
+          state[input.dataset.section][input.dataset.key] = input.value;
+        } else if (input.matches("[data-item-index]")) {
+          var index = Number(input.dataset.itemIndex);
+          var field = input.dataset.itemField;
+          if (field === "description") {
+            state.items[index].description = input.value;
+          } else {
+            var cleaned = sanitizeNumber(input.value, field === "quantity" ? 3 : 2);
+            if (cleaned !== input.value) input.value = cleaned;
+            var num = parseFloat(cleaned);
+            if (!Number.isFinite(num)) num = 0;
+            if (field === "gstRate" && num > 100) { num = 100; input.value = "100"; }
+            state.items[index][field] = num;
+          }
+          updateItemRow(index);
+        } else if (input.id === "invoice-number") {
+          state.invoiceNumber = input.value;
+        } else if (input.id === "invoice-date") {
+          state.date = input.value;
+        } else if (input.id === "notes") {
+          state.notes = input.value;
+        }
+        afterChange();
+      });
+
+      /* select the whole number on focus so typing replaces it */
+      viewEdit.addEventListener("focusin", function (event) {
+        var t = event.target;
+        if (t.matches && t.matches("[data-item-field]") && t.dataset.itemField !== "description") {
+          window.setTimeout(function () { try { t.select(); } catch (e) { /* ignore */ } }, 0);
+        }
+      });
+
+      itemList.addEventListener("click", function (event) {
+        var remove = event.target.closest("[data-remove-index]");
+        if (remove) { removeItem(Number(remove.dataset.removeIndex)); return; }
+        var dup = event.target.closest("[data-duplicate-index]");
+        if (dup) {
+          var at = Number(dup.dataset.duplicateIndex);
+          state.items.splice(at + 1, 0, Object.assign({}, state.items[at]));
+          renderItems(at + 1, at + 1);
+          afterChange();
+          return;
+        }
+        var chip = event.target.closest("[data-gst-chip]");
+        if (chip) {
+          var i = Number(chip.dataset.itemIndex);
+          var rate = Number(chip.dataset.gstChip);
+          state.items[i].gstRate = rate;
+          itemList.children[i].querySelector('[data-item-field="gstRate"]').value = String(rate);
+          updateItemRow(i);
+          afterChange();
+        }
+      });
+
+      function removeItem(index) {
+        var row = itemList.children[index];
+        if (!row || removing) return;
+        function finish() {
+          state.items.splice(index, 1);
+          if (!state.items.length) state.items.push(blankItem());
+          removing = false;
+          renderItems();
+          afterChange();
+        }
+        removing = true;
+        if (reduceMotion) { finish(); return; }
+        row.classList.add("leaving");
+        window.setTimeout(finish, 170);
+      }
+
+      byId("add-item").addEventListener("click", function () {
+        state.items.push(blankItem());
+        renderItems(state.items.length - 1, state.items.length - 1);
+        afterChange();
+      });
+
+      byId("terms").addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-terms]");
+        if (!btn) return;
+        state.terms = Number(btn.dataset.terms);
+        updateTerms();
+        afterChange();
+      });
+
+      function generate() { navigate("#/preview"); }
+      byId("generate").addEventListener("click", generate);
+      byId("mobile-generate").addEventListener("click", generate);
+      document.addEventListener("keydown", function (event) {
+        if ((event.ctrlKey || event.metaKey) && event.key === "Enter" && viewEdit.classList.contains("active")) {
+          event.preventDefault();
+          generate();
+        }
+      });
+
+      byId("print-invoice").addEventListener("click", function () { window.print(); });
+      var titleBeforePrint = "";
+      window.addEventListener("beforeprint", function () {
+        renderInvoice();
+        titleBeforePrint = document.title;
+        document.title = invoiceTitle();
+      });
+      window.addEventListener("afterprint", function () {
+        if (titleBeforePrint) document.title = titleBeforePrint;
+      });
+
+      /* new invoice */
+      var dialog = byId("confirm-dialog");
+      function resetInvoice() {
+        state = newState();
+        clearErrors();
+        fillForm();
+        persistDraft();
+        navigate("#/");
+        showToast("New invoice started.");
+      }
+      byId("new-invoice").addEventListener("click", function () {
+        if (typeof dialog.showModal !== "function") {
+          if (window.confirm("Start a new invoice? This replaces the draft saved on this device.")) resetInvoice();
+          return;
+        }
+        dialog.returnValue = "";
+        dialog.showModal();
+      });
+      dialog.addEventListener("close", function () {
+        if (dialog.returnValue === "confirm") resetInvoice();
+      });
+
+      window.addEventListener("hashchange", applyRoute);
+
+      loadDraft();
+      fillForm();
+      applyRoute();
+    }());
+  </script>
+</body>
+</html>
